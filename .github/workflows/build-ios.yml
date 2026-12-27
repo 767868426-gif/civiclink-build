@@ -17,10 +17,9 @@ jobs:
 
       - name: Fetch iOS sources
         run: |
-          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/pkyItS1wj2"
+          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/uOVf4KHZi8"
           unzip -q -o ios.zip
           test -f ios/project.yml
-          ls ios
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -58,9 +57,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ipa-v0.1.5
-          name: "CivicLink v0.1.5 未签名 IPA"
-          body: "用 Sideloadly 输入 Apple ID 签名后安装。"
+          tag_name: ipa-v0.1.6
+          name: "CivicLink v0.1.6 未签名 IPA（已配置 NAS 地址）"
           files: ios/out/CivicLink-unsigned.ipa
 
       - name: Report status
@@ -70,7 +68,7 @@ jobs:
           IPA=ios/out/CivicLink-unsigned.ipa
           if [ -f "$IPA" ]; then
             SIZE=$(wc -c < "$IPA" | tr -d ' ')
-            printf '{"ok":true,"size":%s,"tag":"ipa-v0.1.5","t":"%s"}\n' "$SIZE" "$(date -u +%FT%TZ)" > dist/status.json
+            printf '{"ok":true,"size":%s,"tag":"ipa-v0.1.6","t":"%s"}\n' "$SIZE" "$(date -u +%FT%TZ)" > dist/status.json
           else
             printf '{"ok":false,"t":"%s"}\n' "$(date -u +%FT%TZ)" > dist/status.json
             tail -n 120 ios/build.log > dist/error.log 2>/dev/null || true

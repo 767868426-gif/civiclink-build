@@ -1,6 +1,6 @@
 # Codemagic 构建配置（macOS 云机，不需支付方式）
-# 用法：https://codemagic.io 用 GitHub 登录 → Add application → 选 civiclink-build
-# → 选 codemagic.yaml → 工作流选「CivicLink 未签名 IPA」→ Start new build
+# 关键：源码包地址与产物名走环境变量，换版本不用改仓库 —— 通过 REST API 触发时
+# 传 environment.variables 覆盖即可（见 docs.codemagic.io/rest-api）。
 
 workflows:
   ios-unsigned:
@@ -8,10 +8,15 @@ workflows:
     max_build_duration: 60
     environment:
       xcode: latest
+      vars:
+        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/GL8i46xpka"
+        IPA_NAME: "CivicLink-v0.1.7-unsigned"
     scripts:
       - name: 取 iOS 源码
         script: |
-          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/cYlaOMqVeS"
+          set -e
+          echo "zip=$IOS_ZIP_URL"
+          curl -fsSL -o ios.zip "$IOS_ZIP_URL"
           unzip -q -o ios.zip
           ls -la ios
           grep -n "defaultApiBase\|defaultApiToken\|MARKETING_VERSION" ios/Shared/AppConfig.swift ios/project.yml
@@ -41,9 +46,10 @@ workflows:
           cd ios
           mkdir -p out/Payload
           cp -R build/Build/Products/Release-iphoneos/CivicLink.app out/Payload/
+          test -d out/Payload/CivicLink.app/PlugIns/CivicWidgetExtension.appex || { echo "缺少小组件扩展"; exit 1; }
           cd out
-          zip -qry CivicLink-v0.1.6-unsigned.ipa Payload
-          ls -lh CivicLink-v0.1.6-unsigned.ipa
+          zip -qry "$IPA_NAME.ipa" Payload
+          ls -lh "$IPA_NAME.ipa"
     artifacts:
-      - ios/out/CivicLink-v0.1.6-unsigned.ipa
+      - ios/out/*.ipa
       - ios/build.log

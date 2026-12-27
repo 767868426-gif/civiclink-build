@@ -11,9 +11,10 @@ workflows:
     scripts:
       - name: 取 iOS 源码
         script: |
-          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/pkyItS1wj2"
+          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/uOVf4KHZi8"
           unzip -q -o ios.zip
           ls -la ios
+          grep -n "apiBase\|apiToken" ios/Shared/AppConfig.swift
       - name: 安装 XcodeGen
         script: |
           brew install xcodegen

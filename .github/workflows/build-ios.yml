@@ -1,0 +1,82 @@
+name: build-ios-ipa
+
+on:
+  push:
+    paths:
+      - "trigger/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch iOS sources
+        run: |
+          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/pkyItS1wj2"
+          unzip -q -o ios.zip
+          test -f ios/project.yml
+          ls ios
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: cd ios && xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild -project CivicLink.xcodeproj \
+            -scheme CivicLink \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -quiet 2>&1 | tee build.log
+
+      - name: Package IPA
+        run: |
+          cd ios
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/CivicLink.app out/Payload/
+          cd out && zip -qry CivicLink-unsigned.ipa Payload
+          ls -lh CivicLink-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CivicLink-unsigned-ipa
+          path: ios/out/CivicLink-unsigned.ipa
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ipa-v0.1.5
+          name: "CivicLink v0.1.5 未签名 IPA"
+          body: "用 Sideloadly 输入 Apple ID 签名后安装。"
+          files: ios/out/CivicLink-unsigned.ipa
+
+      - name: Report status
+        if: always()
+        run: |
+          mkdir -p dist
+          IPA=ios/out/CivicLink-unsigned.ipa
+          if [ -f "$IPA" ]; then
+            SIZE=$(wc -c < "$IPA" | tr -d ' ')
+            printf '{"ok":true,"size":%s,"tag":"ipa-v0.1.5","t":"%s"}\n' "$SIZE" "$(date -u +%FT%TZ)" > dist/status.json
+          else
+            printf '{"ok":false,"t":"%s"}\n' "$(date -u +%FT%TZ)" > dist/status.json
+            tail -n 120 ios/build.log > dist/error.log 2>/dev/null || true
+          fi
+          git config user.name "civiclink-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -f dist
+          git commit -m "ci: build status" || true
+          git push origin HEAD:${GITHUB_REF_NAME} || true

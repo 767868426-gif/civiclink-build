@@ -1,11 +1,9 @@
 # Codemagic 构建配置（macOS 云机，不需支付方式）
-# 源码包地址与产物名走环境变量，换版本不用改仓库 —— REST API 触发时传
-# environment.variables 覆盖即可。
 
 workflows:
   ios-unsigned:
     name: CivicLink 未签名 IPA
-    max_build_duration: 60
+    max_build_duration: 40
     environment:
       xcode: latest
       vars:
@@ -18,14 +16,11 @@ workflows:
           echo "zip=$IOS_ZIP_URL"
           rm -f ios.zip
           ok=0
-          for i in 1 2 3 4 5 6; do
-            echo "尝试第 $i 次"
-            if curl -fSL --http1.1 --connect-timeout 25 --max-time 180 -o ios.zip "$IOS_ZIP_URL"; then ok=1; break; fi
-            echo "curl 失败（code=$?），换 wget 试一下"
-            if command -v wget >/dev/null 2>&1; then
-              if wget -q --no-check-certificate -O ios.zip "$IOS_ZIP_URL"; then ok=1; break; fi
-            fi
-            sleep 15
+          for i in 1 2 3 4 5 6 7 8; do
+            echo "== 第 $i 次（IPv4）"
+            if curl -4 -fSL --http1.1 --connect-timeout 15 --max-time 120 -o ios.zip "$IOS_ZIP_URL"; then ok=1; break; fi
+            echo "curl 退出码 $?，30 秒后重试"
+            sleep 30
           done
           test "$ok" = "1" || { echo "源码包下载失败"; exit 1; }
           ls -l ios.zip

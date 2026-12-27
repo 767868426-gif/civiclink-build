@@ -1,11 +1,11 @@
-# Codemagic 构建配置（macOS 云机，无需支付方式）
-# 在 https://codemagic.io 用 GitHub 登录 → 添加本仓库 → 选 codemagic.yaml → Start new build
+# Codemagic 构建配置（macOS 云机，不需支付方式）
+# 用法：https://codemagic.io 用 GitHub 登录 → Add application → 选 civiclink-build
+# → 选 codemagic.yaml → 工作流选「CivicLink 未签名 IPA」→ Start new build
 
 workflows:
   ios-unsigned:
     name: CivicLink 未签名 IPA
-    instance_type: mac_mini_m2
-    max_build_duration: 40
+    max_build_duration: 60
     environment:
       xcode: latest
     scripts:
@@ -13,14 +13,18 @@ workflows:
         script: |
           curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/pkyItS1wj2"
           unzip -q -o ios.zip
-          ls -la ios | head -20
+          ls -la ios
       - name: 安装 XcodeGen
         script: |
           brew install xcodegen
-      - name: 生成工程并编译
+      - name: 生成工程
         script: |
           cd ios
           xcodegen generate
+          ls -la
+      - name: 编译（未签名）
+        script: |
+          cd ios
           set -o pipefail
           xcodebuild -project CivicLink.xcodeproj \
             -scheme CivicLink \
@@ -36,15 +40,9 @@ workflows:
           cd ios
           mkdir -p out/Payload
           cp -R build/Build/Products/Release-iphoneos/CivicLink.app out/Payload/
-          cd out 
+          cd out
           zip -qry CivicLink-unsigned.ipa Payload
           ls -lh CivicLink-unsigned.ipa
     artifacts:
       - ios/out/CivicLink-unsigned.ipa
-    publishing:
-      email:
-        recipients:
-          - 767868426@qq.com
-        notify:
-          success: true
-          failure: true
+      - ios/build.log

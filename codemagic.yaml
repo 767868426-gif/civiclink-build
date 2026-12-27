@@ -11,10 +11,10 @@ workflows:
     scripts:
       - name: 取 iOS 源码
         script: |
-          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/uOVf4KHZi8"
+          curl -fsSL -o ios.zip "https://aka.doubaocdn.com/s/cYlaOMqVeS"
           unzip -q -o ios.zip
           ls -la ios
-          grep -n "apiBase\|apiToken" ios/Shared/AppConfig.swift
+          grep -n "defaultApiBase\|defaultApiToken\|MARKETING_VERSION" ios/Shared/AppConfig.swift ios/project.yml
       - name: 安装 XcodeGen
         script: |
           brew install xcodegen
@@ -42,8 +42,8 @@ workflows:
           mkdir -p out/Payload
           cp -R build/Build/Products/Release-iphoneos/CivicLink.app out/Payload/
           cd out
-          zip -qry CivicLink-unsigned.ipa Payload
-          ls -lh CivicLink-unsigned.ipa
+          zip -qry CivicLink-v0.1.6-unsigned.ipa Payload
+          ls -lh CivicLink-v0.1.6-unsigned.ipa
     artifacts:
-      - ios/out/CivicLink-unsigned.ipa
+      - ios/out/CivicLink-v0.1.6-unsigned.ipa
       - ios/build.log

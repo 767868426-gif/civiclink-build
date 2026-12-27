@@ -16,7 +16,13 @@ workflows:
         script: |
           set -e
           echo "zip=$IOS_ZIP_URL"
-          curl -fsSL -o ios.zip "$IOS_ZIP_URL"
+          curl -fSL --http1.1 --retry 4 --retry-delay 3 --connect-timeout 20 -o ios.zip "$IOS_ZIP_URL" || {
+            echo "首次下载失败，10 秒后重试"
+            sleep 10
+            curl -fSL --http1.1 -o ios.zip "$IOS_ZIP_URL"
+          }
+          ls -l ios.zip
+          unzip -tq ios.zip
           unzip -q -o ios.zip
           ls -la ios
           grep -n "defaultApiBase\|defaultApiToken\|MARKETING_VERSION" ios/Shared/AppConfig.swift ios/project.yml

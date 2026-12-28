@@ -7,8 +7,8 @@ workflows:
     environment:
       xcode: latest
       vars:
-        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/tT3VSxTHAI"
-        IPA_NAME: "CivicLink-v0.4.0-unsigned"
+        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/zl67Q9a47Z"
+        IPA_NAME: "CivicLink-v0.4.1-unsigned"
     scripts:
       - name: 取 iOS 源码
         script: |
@@ -48,11 +48,11 @@ workflows:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            2>&1 | tee build.log | grep -E "error:|warning: .*deprecat|BUILD SUCCEEDED|BUILD FAILED" || true
+            2>&1 | tee build.log | grep -E "error:|BUILD SUCCEEDED|BUILD FAILED" || true
       - name: 打包 IPA
         script: |
           cd ios
-          test -d build/Build/Products/Release-iphoneos/CivicLink.app || { echo "没有产物，编译失败"; tail -80 build.log; exit 1; }
+          test -d build/Build/Products/Release-iphoneos/CivicLink.app || { echo "没有产物，编译失败"; grep -E "error:" build.log | head -40; exit 1; }
           mkdir -p out/Payload
           cp -R build/Build/Products/Release-iphoneos/CivicLink.app out/Payload/
           test -d out/Payload/CivicLink.app/PlugIns/CivicWidgetExtension.appex || { echo "缺少小组件扩展"; exit 1; }

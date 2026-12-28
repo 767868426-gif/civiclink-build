@@ -7,7 +7,7 @@ workflows:
     environment:
       xcode: latest
       vars:
-        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/BbgI6Cri9T"
+        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/74Cs3YLUwI"
         IPA_NAME: "CivicLink-v0.3.0-unsigned"
     scripts:
       - name: 取 iOS 源码
@@ -27,7 +27,8 @@ workflows:
           unzip -tq ios.zip
           unzip -q -o ios.zip
           ls -la ios
-          grep -n "defaultApiBase\|defaultApiToken\|MARKETING_VERSION" ios/Shared/AppConfig.swift ios/project.yml
+          grep -n "defaultApiBase\|defaultApiToken" ios/Shared/AppConfig.swift || true
+          grep -n "MARKETING_VERSION" ios/project.yml || true
       - name: 安装 XcodeGen
         script: |
           brew install xcodegen

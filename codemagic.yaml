@@ -7,8 +7,8 @@ workflows:
     environment:
       xcode: latest
       vars:
-        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/dcgpaTlueT"
-        IPA_NAME: "CivicLink-v0.5.14-unsigned"
+        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/oqNuV8tSiT"
+        IPA_NAME: "CivicLink-v0.5.15-unsigned"
     scripts:
       - name: 取 iOS 源码
         script: |

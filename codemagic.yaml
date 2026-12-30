@@ -7,7 +7,7 @@ workflows:
     environment:
       xcode: latest
       vars:
-        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/wMnj8hoUBK"
+        IOS_ZIP_URL: "https://aka.doubaocdn.com/s/7tHEXeUTYi"
         IPA_NAME: "CivicLink-v0.5.10-unsigned"
     scripts:
       - name: 取 iOS 源码
@@ -40,6 +40,7 @@ workflows:
         script: |
           cd ios
           set -o pipefail
+          set -e
           xcodebuild -project CivicLink.xcodeproj \
             -scheme CivicLink \
             -configuration Release \
@@ -49,6 +50,7 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             2>&1 | tee build.log | grep -E "error:|BUILD SUCCEEDED|BUILD FAILED" || true
+          grep -q "BUILD SUCCEEDED" build.log
       - name: 打包 IPA
         script: |
           cd ios
